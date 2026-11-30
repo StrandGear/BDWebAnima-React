@@ -1,15 +1,3 @@
-// src/models/Testimony.js
-//
-// A "Testimony" here = one Session's approved submission:
-//   - the group photo (imageUrl, from Storage)
-//   - the session's metadata (OrgaName, sessionId, submittedAt, status...)
-//   - the list of per-team testimony texts that belong to that session
-//
-// This mirrors the DB shape:
-//   Testimonies/{SessionID} = {
-//     OrgaName, imageUrl, reviewToken, status, submittedAt,
-//     Testimonies: { [TeamID]: { TeamID, TeamName, TestimonyText } }
-//   }
 
 export class TeamTestimony {
   constructor({ TeamID = "", TeamName = "", TestimonyText = "" } = {}) {

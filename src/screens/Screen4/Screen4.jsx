@@ -53,7 +53,6 @@ const TestimonyCard = ({
         >
           <div className={textClassName}>
             <p className="text-wrapper-32" style={{ margin: 0 }}>
-              {testimony.orgaName}
             </p>
           </div>
         </div>
@@ -62,7 +61,6 @@ const TestimonyCard = ({
         <div className="testimony-flip-back">
           <div className={textClassName}>
             <p className="text-wrapper-32" style={{ margin: 0 }}>
-              {testimony.orgaName}
             </p>
             {testimony.teams
               .filter((team) => team.text)

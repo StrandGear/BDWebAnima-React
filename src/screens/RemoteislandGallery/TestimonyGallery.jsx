@@ -41,7 +41,6 @@ export const TestimonyGallery = () => {
               alt={`${testimony.orgaName} testimony`}
             />
           )}
-          <h3>{testimony.orgaName}</h3>
           {testimony.teams.map((team) => (
             <div key={team.teamId}>
               <strong>{team.teamName}:</strong> {team.text}

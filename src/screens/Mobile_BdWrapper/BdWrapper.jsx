@@ -159,7 +159,7 @@ export const BdWrapper = () => {
           >
             {testimony && (
               <p className="k-nigin-luise-schule" style={{ margin: 0 }}>
-                <span className="text-wrapper-15">{testimony.orgaName}</span>
+                {/* <span className="text-wrapper-15">{testimony.orgaName}</span> */}
               </p>
             )}
           </div>
@@ -168,9 +168,6 @@ export const BdWrapper = () => {
           <div className="testimony-flip-back">
             {testimony && (
               <div className="k-nigin-luise-schule">
-                <p className="text-wrapper-15" style={{ margin: 0 }}>
-                  {testimony.orgaName}
-                </p>
                 {testimony.teams
                   .filter((team) => team.text)
                   .map((team) => (

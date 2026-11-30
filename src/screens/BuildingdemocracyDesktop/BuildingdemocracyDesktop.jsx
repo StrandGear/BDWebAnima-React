@@ -28,11 +28,6 @@ const StaticTestimonyCard = ({ className, textClassName, testimony }) => {
       state={{ sessionId: testimony.sessionId }}
       style={style}
     >
-      <div className={textClassName}>
-        <p className="text-wrapper-6" style={{ margin: 0 }}>
-          {testimony.orgaName}
-        </p>
-      </div>
     </Link>
   );
 };

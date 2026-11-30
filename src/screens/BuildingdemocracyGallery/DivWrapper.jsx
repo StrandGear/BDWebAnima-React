@@ -58,18 +58,18 @@ const GalleryCard = ({ testimony }) => {
               : undefined
           }
         >
-          <div className="testimony-text-block">
+          {/* <div className="testimony-text-block">
             <p className="card-text">
               <span className="card-school">{testimony.orgaName}</span>
             </p>
-          </div>
+          </div> */}
         </div>
 
         {/* BACK: shaded color + each team's testimony */}
         <div className="testimony-flip-back">
           <div className="testimony-text-block">
             <p className="card-text">
-              <span className="card-school">{testimony.orgaName}</span>
+              {/* <span className="card-school">{testimony.orgaName}</span> */}
             </p>
             {testimony.teams
               .filter((team) => team.text)

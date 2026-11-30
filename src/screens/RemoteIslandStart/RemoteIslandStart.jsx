@@ -172,7 +172,6 @@ export const RemoteIslandStart = () => {
         <div className="gruppe-16">
           <img className="pfad-8" alt="Pfad" src="/img/pfad-242-1.png" />
           <p className="dauer-stunden">
-            <br /><br /><br />
             {willkommenContent.map((node, i) => (
               <Fragment key={i}>
                 <span

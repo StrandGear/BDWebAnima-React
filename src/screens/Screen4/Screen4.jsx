@@ -205,6 +205,10 @@ export const Screen4 = () => {
     if (testimonies.length === 0) return;
     setStartIndex((i) => wrapIndex(i + 1, testimonies.length));
     };
+    const handlePrevious = () => {
+    if (testimonies.length === 0) return;
+    setStartIndex((i) => wrapIndex(i - 1, testimonies.length));
+  };
 
   return (
     <DesktopLayout>
@@ -304,19 +308,18 @@ export const Screen4 = () => {
             onSelect={() => handleCardClick(2)}
           />
 
-          {/* Left Arrow: back to the main screen */}
-          <Link to="/buildingdemocracy-start">
-            <img
-              className="polygon-4"
-              alt="Zurück zur Startseite"
-              src="/img/polygon-2-3.png"
-              style={{ cursor: "pointer" }}
-            />
-          </Link>
           {/* Left Arrow: Previous Testimony */}
           <img
-            className="polygon-5"
+            className="polygon-4"
             alt="Vorheriges Testimonial"
+            src="/img/polygon-2-3.png"
+            onClick={() => handleCardClick(0)}
+            style={{ cursor: "pointer", zIndex: 3 }}
+          />
+          {/* Right Arrow: Next Testimony */}
+          <img
+            className="polygon-5"
+            alt="Nächstes Testimonial"
             src="/img/polygon-3-3.png"
             onClick={handleNext}
             style={{ cursor: "pointer" }}

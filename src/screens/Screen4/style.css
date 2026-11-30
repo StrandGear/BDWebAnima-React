@@ -530,7 +530,14 @@
   padding: 4px;
 }
 
-.testimony-flip-inner.is-flipped .testimony-flip-back {
+/* The face itself never scrolls; the text container inside it does.
+   The container is removed together with the card (React `key`), so its
+   scroll position can't leak onto the next testimony. */
+.screen-4 .testimony-flip-back .testimony-back-text {
+  margin: 0;
+  padding: 18px;
+  box-sizing: border-box;
+  max-height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -582,5 +589,5 @@ video::-webkit-media-controls-enclosure {
 }
 
 video::-webkit-media-controls-panel {
-  width: calc(100% + 30px); /* Hides overflow menu icons on Chromium */
+  width: calc(100% + 30px); 
 }

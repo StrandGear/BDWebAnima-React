@@ -12,10 +12,7 @@ const LOCAL_GIDS = {
   impressum: "961662761",
 };
 
-const feedUrl = (tab) =>
-  import.meta.env.DEV
-    ? `${LOCAL_SHEET_BASE}?gid=${LOCAL_GIDS[tab]}&single=true&output=csv`
-    : `${FUNCTION_URL}?tab=${tab}`;
+const feedUrl = (tab) => `${FUNCTION_URL}?tab=${tab}`;
 
 // **bold**, _italic_, [text](url), [text](tab:name), [text](download:url)
 function parseInline(str) {

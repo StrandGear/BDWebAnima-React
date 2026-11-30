@@ -14,6 +14,10 @@ const CARD_SLOTS = [
   { className: "gruppe-34", textClassName: "k-nigin-luise-schule-14" },
 ];
 
+const CENTER_SLOT_INDEX = 1;
+
+const wrapIndex = (index, length) => ((index % length) + length) % length;
+
 const TestimonyCard = ({
   className,
   textClassName,
@@ -23,7 +27,7 @@ const TestimonyCard = ({
   isFlipped = false,
   onFlipToggle,
 }) => {
-  if (!testimony) return null; // no placeholder box when there's nothing to show
+  if (!testimony) return null; 
 
   const handleClick = () => {
     if (flippable) {
@@ -42,7 +46,7 @@ const TestimonyCard = ({
       <div
         className={`testimony-flip-inner ${isFlipped ? "is-flipped" : ""}`}
       >
-        {/* FRONT: image + org name only */}
+        {/* FRONT: image only */}
         <div
           className="testimony-flip-front"
           style={
@@ -50,18 +54,13 @@ const TestimonyCard = ({
               ? { backgroundImage: `url(${testimony.imageUrl})` }
               : undefined
           }
-        >
-          <div className={textClassName}>
-            <p className="text-wrapper-32" style={{ margin: 0 }}>
-            </p>
-          </div>
-        </div>
+        />
 
-        {/* BACK: shaded color + each team's testimony, only reachable by flipping */}
+        {/* BACK: shaded color + each team's testimony, only reachable by flipping.
+            The text container is the scroll container (see .testimony-back-text),
+            so its scroll position is discarded together with the card via `key`. */}
         <div className="testimony-flip-back">
-          <div className={textClassName}>
-            <p className="text-wrapper-32" style={{ margin: 0 }}>
-            </p>
+          <div className={`${textClassName} testimony-back-text`}>
             {testimony.teams
               .filter((team) => team.text)
               .map((team) => (
@@ -119,7 +118,11 @@ export const Screen4 = () => {
 
   const [testimonies, setTestimonies] = useState([]);
   const [startIndex, setStartIndex] = useState(0);
-  const [isCenterFlipped, setIsCenterFlipped] = useState(false);
+
+  // Which testimony (by sessionId) is currently flipped. Tracking the id
+  // instead of a boolean means a card that shows a different testimony is
+  // never flipped, so no reset effect is needed.
+  const [flippedId, setFlippedId] = useState(null);
 
   // Track active view popup on Screen4 ("game" means normal view, "video" opens modal)
   const [activeView, setActiveView] = useState("game");
@@ -151,22 +154,8 @@ export const Screen4 = () => {
     );
     if (targetIndex === -1) return;
 
-    const CENTER_SLOT_INDEX = 1;
-    setStartIndex(
-      ((targetIndex - CENTER_SLOT_INDEX) % testimonies.length + testimonies.length) %
-        testimonies.length
-    );
+    setStartIndex(wrapIndex(targetIndex - CENTER_SLOT_INDEX, testimonies.length));
   }, [testimonies, targetSessionId]);
-
-  // Whenever the carousel moves, the center card is a "new" testimony —
-  // always start it back on the front (image + org name).
-  useEffect(() => {
-    setIsCenterFlipped(false);
-  }, [startIndex]);
-
-  // Wraps an index into [0, length) circularly, handling negatives correctly
-  // (plain `%` in JS can return negative results for negative inputs).
-  const wrapIndex = (index, length) => ((index % length) + length) % length;
 
   const visibleTestimonies = CARD_SLOTS.map((_, offset) =>
     testimonies.length > 0
@@ -174,40 +163,50 @@ export const Screen4 = () => {
       : null
   );
 
-  const canAdvance = startIndex + CARD_SLOTS.length < testimonies.length;
-
-  const handleAdvance = () => {
-    if (canAdvance) setStartIndex((i) => i + 1);
-  };
-
-  const handleReset = () => setStartIndex(0);
-
   // Clicking a card re-centers the carousel so that card lands in the
   // center slot (slot index 1). Slot indices map left-to-right: 0, 1, 2, 3.
   // Wraps circularly: clicking past either end loops to the other side.
-  const CENTER_SLOT_INDEX = 1;
   const handleCardClick = (slotIndex) => {
     if (testimonies.length === 0) return;
     const clickedGlobalIndex = startIndex + slotIndex;
-    const nextStartIndex = wrapIndex(
-      clickedGlobalIndex - CENTER_SLOT_INDEX,
-      testimonies.length
+    setStartIndex(
+      wrapIndex(clickedGlobalIndex - CENTER_SLOT_INDEX, testimonies.length)
     );
-    console.log("[Screen4] handleCardClick", {
-      slotIndex,
-      startIndex,
-      clickedGlobalIndex,
-      nextStartIndex,
-    });
-    setStartIndex(nextStartIndex);
   };
-    const handleNext = () => {
+
+  const handleNext = () => {
     if (testimonies.length === 0) return;
     setStartIndex((i) => wrapIndex(i + 1, testimonies.length));
-    };
-    const handlePrevious = () => {
+  };
+
+  const handlePrevious = () => {
     if (testimonies.length === 0) return;
     setStartIndex((i) => wrapIndex(i - 1, testimonies.length));
+  };
+
+  const centerTestimony = visibleTestimonies[CENTER_SLOT_INDEX];
+  const centerId = centerTestimony?.sessionId;
+
+  const renderCard = (slotIndex) => {
+    const testimony = visibleTestimonies[slotIndex];
+    const isCenter = slotIndex === CENTER_SLOT_INDEX;
+
+    return (
+      <TestimonyCard
+        key={`${slotIndex}-${testimony?.sessionId ?? "empty"}`}
+        className={CARD_SLOTS[slotIndex].className}
+        textClassName={CARD_SLOTS[slotIndex].textClassName}
+        testimony={testimony}
+        onSelect={() => handleCardClick(slotIndex)}
+        flippable={isCenter}
+        isFlipped={isCenter && flippedId === centerId}
+        onFlipToggle={
+          isCenter
+            ? () => setFlippedId((id) => (id === centerId ? null : centerId))
+            : undefined
+        }
+      />
+    );
   };
 
   return (
@@ -259,12 +258,12 @@ export const Screen4 = () => {
               <div className="uncheck-5" />
             </div>
           </a>
-          <Link 
-              to="https://nsdok.de/Start" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              aria-label="Zur Startseite" 
-              className="NS-dok-logo-5" 
+          <Link
+              to="https://nsdok.de/Start"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Zur Startseite"
+              className="NS-dok-logo-5"
             />
           <Link className="gruppe-30" to="/buildingdemocracy-start">
             <button className="button-3">
@@ -280,40 +279,18 @@ export const Screen4 = () => {
               lokal. digital. interaktiv
             </div>
           </Link>
-          <TestimonyCard
-            className={CARD_SLOTS[1].className}
-            textClassName={CARD_SLOTS[1].textClassName}
-            testimony={visibleTestimonies[1]}
-            onSelect={() => handleCardClick(1)}
-            flippable
-            isFlipped={isCenterFlipped}
-            onFlipToggle={() => setIsCenterFlipped((f) => !f)}
-          />
-          <TestimonyCard
-            className={CARD_SLOTS[0].className}
-            textClassName={CARD_SLOTS[0].textClassName}
-            testimony={visibleTestimonies[0]}
-            onSelect={() => handleCardClick(0)}
-          />
-          <TestimonyCard
-            className={CARD_SLOTS[3].className}
-            textClassName={CARD_SLOTS[3].textClassName}
-            testimony={visibleTestimonies[3]}
-            onSelect={() => handleCardClick(3)}
-          />
-          <TestimonyCard
-            className={CARD_SLOTS[2].className}
-            textClassName={CARD_SLOTS[2].textClassName}
-            testimony={visibleTestimonies[2]}
-            onSelect={() => handleCardClick(2)}
-          />
+
+          {renderCard(1)}
+          {renderCard(0)}
+          {renderCard(3)}
+          {renderCard(2)}
 
           {/* Left Arrow: Previous Testimony */}
           <img
             className="polygon-4"
             alt="Vorheriges Testimonial"
             src="/img/polygon-2-3.png"
-            onClick={() => handleCardClick(0)}
+            onClick={handlePrevious}
             style={{ cursor: "pointer", zIndex: 3 }}
           />
           {/* Right Arrow: Next Testimony */}
@@ -328,35 +305,35 @@ export const Screen4 = () => {
           <div className="smartphone-3" />
 
           {/* Clean Flexbox Bottom Navigation Container matching main desktop layout */}
-            <div className="bottom-nav-container">
-              <Link className="raw-text-btn nav-btn" to="/buildingdemocracy-start" state={{ activeView: "mitwirkende" }}>
-                Mitwirkende
-              </Link>
-              <Link className="raw-text-btn nav-btn" to="/buildingdemocracy-start" state={{ activeView: "impressum" }}>
-                Impressum
-              </Link>
-              <button 
-                className="raw-text-btn nav-btn" 
-                onClick={() => setActiveView("video")}
-              >
-                Video
-              </button>
-              <a 
-                href="/Anleitung.pdf" 
-                download="Anleitung.pdf"
-                className="raw-text-btn nav-btn download-btn"
-              >
-                Wie funktioniert’s? <br />Anleitung
-              </a>
-              <a 
-                href="/Datenschutz.pdf" 
-                download="Datenschutz.pdf"
-                className="raw-text-btn nav-btn download-btn"
-              >
-                Datenschutz<br />Download
-              </a>
-            </div>
-          
+          <div className="bottom-nav-container">
+            <Link className="raw-text-btn nav-btn" to="/buildingdemocracy-start" state={{ activeView: "mitwirkende" }}>
+              Mitwirkende
+            </Link>
+            <Link className="raw-text-btn nav-btn" to="/buildingdemocracy-start" state={{ activeView: "impressum" }}>
+              Impressum
+            </Link>
+            <button
+              className="raw-text-btn nav-btn"
+              onClick={() => setActiveView("video")}
+            >
+              Video
+            </button>
+            <a
+              href="/Anleitung.pdf"
+              download="Anleitung.pdf"
+              className="raw-text-btn nav-btn download-btn"
+            >
+              Wie funktioniert’s? <br />Anleitung
+            </a>
+            <a
+              href="/Datenschutz.pdf"
+              download="Datenschutz.pdf"
+              className="raw-text-btn nav-btn download-btn"
+            >
+              Datenschutz<br />Download
+            </a>
+          </div>
+
           <Link className="gruppe-35" to="/buildingdemocracy-gallery">
             <div className="gruppe-36">
               <div className="rechteck-19" />

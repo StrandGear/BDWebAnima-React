@@ -337,6 +337,13 @@
   padding: 4px;
 }
 
+.testimony-flip-inner.is-flipped .testimony-flip-back {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 
 .BD .footer-link-btn {
   background: none;

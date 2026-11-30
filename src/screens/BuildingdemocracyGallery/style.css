@@ -392,7 +392,8 @@ color: #fae5ba;
   display: flex;
   align-items: flex-end;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .div-wrapper .testimony-flip-front {
@@ -406,6 +407,13 @@ color: #fae5ba;
   transform: rotateY(180deg);
   align-items: flex-start;
   padding: 4px;
+}
+
+.testimony-flip-inner.is-flipped .testimony-flip-back {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Styling for the Gallery Video Button matching the other nav links */

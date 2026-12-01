@@ -62,9 +62,9 @@ export const Ri = () => {
   // Content is edited by the client in Google Sheets (one tab per section).
   // Same tabs as the desktop page; the static arrays are only a fallback.
   const aktuellesContent = useSheetContent("aktuelles", aktuellesFallback);
-  const aboutContent = useSheetContent("about", aboutFallback);
-  const buchenContent = useSheetContent("buchen", buchenFallback);
-  const gruesseContent = useSheetContent("gruesse", gruesseFallback);
+  const aboutContent = useSheetContent("about", aktuellesFallback);
+  const buchenContent = useSheetContent("buchen", aktuellesFallback);
+  const gruesseContent = useSheetContent("gruesse", aktuellesFallback);
 
   // Active tab: "about" (default), "aktuelles", "greetings", "buchen", "impressum"
   const [activeTab, setActiveTab] = useState("about");
